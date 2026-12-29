@@ -6,8 +6,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: recursive
           fetch-depth: 0
+      - name: Librerias
+        env:
+          GIT_TERMINAL_PROMPT: 0
+        run: |
+          get() {
+            path=$1; shift
+            sha=$(git rev-parse HEAD:$path)
+            rm -rf $path; git init -q $path
+            found=
+            for url in "$@"; do
+              if git -C $path fetch -q --depth 1 $url $sha; then found=1; echo "OK $path $url"; break; fi
+            done
+            if [ -z "$found" ]; then
+              echo "::warning::$path usa otra version"
+              git -C $path fetch -q --depth 1 $1 HEAD
+            fi
+            git -C $path checkout -q FETCH_HEAD
+            git -C $path submodule update -q --init --recursive || echo "::warning::faltan partes de $path"
+          }
+          for p in nihstro catch xbyak cryptopp/cryptopp fmt enet inih/inih cubeb teakra libyuv; do
+            get externals/$p $(git config -f .gitmodules --get-regexp 'url$' | grep -F "submodule.$(git config -f .gitmodules --get-regexp 'path$' | awk -v p="externals/$p" '$2==p{sub(/^submodule\./,"",$1); sub(/\.path$/,"",$1); print $1; exit}').url" | awk '{print $2; exit}')
+          done
+          get externals/boost https://github.com/azahar-emu/ext-boost.git https://github.com/blitzingeagle/ext-boost.git
+          get externals/soundtouch https://github.com/azahar-emu/soundtouch.git
+          get externals/dynarmic https://github.com/SachinVin/dynarmic-android.git https://github.com/azahar-emu/dynarmic.git
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
