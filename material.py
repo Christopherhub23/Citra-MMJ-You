@@ -228,3 +228,4 @@ sub(V, 'mTextSettingName.setText(item.getNameId());', '''mTextSettingName.setTex
 sub(M/'AndroidManifest.xml', 'android:label="Citra"', 'android:label="Citra MMJ You"')
 print('Cambios aplicados')
 (R/'xml/shortcuts.xml').write_text('<shortcuts xmlns:android="http://schemas.android.com/apk/res/android"/>')
+sub(pathlib.Path('src/common/CMakeLists.txt'), 'if ($ENV{CI})', 'if (FALSE)')
