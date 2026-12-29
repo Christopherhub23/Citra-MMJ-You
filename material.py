@@ -227,5 +227,10 @@ sub(V, 'mTextSettingName.setText(item.getNameId());', '''mTextSettingName.setTex
 # Nombre
 sub(M/'AndroidManifest.xml', 'android:label="Citra"', 'android:label="Citra MMJ You"')
 print('Cambios aplicados')
+
+# Arreglos de compilación
 (R/'xml/shortcuts.xml').write_text('<shortcuts xmlns:android="http://schemas.android.com/apk/res/android"/>')
 sub(pathlib.Path('src/common/CMakeLists.txt'), 'if ($ENV{CI})', 'if (FALSE)')
+E = pathlib.Path('externals/CMakeLists.txt')
+sub(E, 'add_subdirectory(soundtouch)', 'set(INTEGER_SAMPLES ON CACHE BOOL "" FORCE)\nadd_subdirectory(soundtouch)\ntarget_compile_definitions(SoundTouch PUBLIC SOUNDTOUCH_INTEGER_SAMPLES=1)')
+sub(E, 'target_include_directories(SoundTouch INTERFACE ./soundtouch/include)', 'target_include_directories(SoundTouch INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/soundtouch/include>)')
