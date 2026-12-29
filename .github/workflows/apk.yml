@@ -41,7 +41,17 @@ jobs:
           gradle-version: "8.13"
       - run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "ndk;29.0.14206865" "cmake;3.31.6"
       - run: python3 material.py
-      - run: gradle -p src/android assembleDebug
+      - name: Compilar
+        shell: bash
+        run: gradle -p src/android assembleDebug 2>&1 | tee log.txt
+      - name: Mostrar error
+        if: failure()
+        run: |
+          {
+            echo '```'
+            grep -E -A8 'CMake Error|error:' log.txt | head -60
+            echo '```'
+          } >> $GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v4
         with:
           name: citra-mmj-material
